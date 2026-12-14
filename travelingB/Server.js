@@ -16,7 +16,7 @@
 // app.use(express.json());
 // app.use(cors());
 // connectDB();
-// const createAdmin = require("./controller/admin/CreateAdmin");
+// const createAdmin = require("./controller/admin/Createadmin");
 // createAdmin();
 // const userRoutes = require("./routes/userRoute");
 // app.use("/api/user", userRoutes);
@@ -28,7 +28,6 @@
 // app.listen(PORT, () => {
 //   console.log(`Server Running on ${PORT}`);
 // });
-
 
 const dotenv = require("dotenv");
 const path = require("path");

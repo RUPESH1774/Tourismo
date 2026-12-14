@@ -1,10 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const {
-
-  alltrips,
-  getallusers,
-} = require("../controller/admin/user");
+const Trip = require("../Models/Admin/createtrip")
+const { alltrips, getallusers,} = require("../controller/admin/user");
 const {
   addrtrips,
   deletetrips,

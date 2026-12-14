@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-"scripts": {
+ "scripts": {
   "start": "node Server.js",
   "dev": "nodemon Server.js"
-}
+},
   "author": "",
   "license": "ISC",
   "dependencies": {
