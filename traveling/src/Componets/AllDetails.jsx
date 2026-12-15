@@ -62,17 +62,38 @@ const AllDetails = () => {
   useEffect(() => {
     responce();
   }, []);
+  
+
   const loadRazorpay = () => {
-    return new Promise((resolve) => {
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
 
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
+    const existingScript = document.querySelector(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
 
-      document.body.appendChild(script);
-    });
-  };
+    if (existingScript) {
+      existingScript.addEventListener("load", () => resolve(true), {
+        once: true,
+      });
+      existingScript.addEventListener("error", () => resolve(false), {
+        once: true,
+      });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+
+    document.body.appendChild(script);
+  });
+};
 
   const verifyPayment = async (response) => {
     try {
@@ -166,90 +187,204 @@ const AllDetails = () => {
   //   }
   // };
 
-  const handlePayment = async () => {
-    try {
-      setloading(true);
+  // const handlePayment = async () => {
+  //   try {
+  //     setloading(true);
 
-      // Step 1: Load Razorpay SDK
-      const isLoaded = await loadRazorpay();
+  //     // Step 1: Load Razorpay SDK
+  //     const isLoaded = await loadRazorpay();
 
-      if (!isLoaded) {
-        toast.error("Razorpay SDK failed to load");
-        return;
+  //     if (!isLoaded) {
+  //       toast.error("Razorpay SDK failed to load");
+  //       return;
+  //     }
+
+  //     // Step 2: Create order from backend
+  //     const { data: result } = await axios.post(
+  //       `${import.meta.env.VITE_API_URL}/api/user/create-order`,
+  //       {
+  //         tripId: tripid,
+  //         memberIds: data?.members?.map((member) => member._id) || [],
+  //       },
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       },
+  //     );
+
+  //     // Step 3: Validate backend response
+  //     if (!result?.keyId || !result?.order?.id) {
+  //       throw new Error("Invalid Razorpay order response");
+  //     }
+
+  //     // Step 4: Configure checkout
+  //     const options = {
+  //       key: result.keyId,
+  //       amount: result.order.amount,
+  //       currency: result.order.currency,
+  //       order_id: result.order.id,
+
+  //       name: "Travel Booking",
+  //       description: data?.trip?.tripname || "Trip Booking",
+
+  //       handler: async function (response) {
+  //         setopen(false);
+  //         setPendingPaymentVerification(response);
+  //         await verifyPayment(response);
+  //       },
+
+  //       prefill: {
+  //         name: data?.user?.name || "",
+  //         email: data?.user?.email || "",
+  //         contact: data?.user?.phonenumber || "",
+  //       },
+
+  //       theme: {
+  //         color: "#0f766e",
+  //       },
+  //     };
+
+  //     // Step 5: Open Razorpay checkout
+  //     const razorpay = new window.Razorpay(options);
+
+  //     razorpay.on("payment.failed", function (response) {
+  //       console.error("Razorpay payment failed:", response.error);
+
+  //       toast.error(response.error?.description || "Payment Failed");
+  //     });
+
+  //     razorpay.open();
+  //   } catch (error) {
+  //     console.error("Payment initiation failed:", {
+  //       message: error.message,
+  //       status: error.response?.status,
+  //       response: error.response?.data,
+  //     });
+
+  //     toast.error(
+  //       error.response?.data?.message ||
+  //         error.message ||
+  //         "Unable to initiate payment",
+  //     );
+  //   } finally {
+  //     setloading(false);
+  //   }
+  // };
+
+
+const handlePayment = async () => {
+  try {
+    if (!token) {
+      toast.error("Please login before booking.");
+      return;
+    }
+
+    if (!tripid) {
+      toast.error("Trip ID is missing.");
+      return;
+    }
+
+    setloading(true);
+
+    // Step 1: Load Razorpay Checkout
+    const isLoaded = await loadRazorpay();
+
+    if (!isLoaded) {
+      throw new Error("Razorpay SDK failed to load.");
+    }
+
+    // Step 2: Create order through backend
+    const { data: result } = await axios.post(
+      `${import.meta.env.VITE_API_URL}/api/user/create-order`,
+      {
+        tripId: tripid,
+        memberIds: data?.members?.map((member) => member._id) || [],
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
+    );
 
-      // Step 2: Create order from backend
-      const { data: result } = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/user/create-order`,
-        {
-          tripId: tripid,
-          memberIds: data?.members?.map((member) => member._id) || [],
+    // Step 3: Validate order response
+    if (!result?.keyId || !result?.order?.id) {
+      throw new Error("Invalid Razorpay order response.");
+    }
+
+    if (!window.Razorpay) {
+      throw new Error("Razorpay Checkout is unavailable.");
+    }
+
+    // Step 4: Configure Razorpay
+    const options = {
+      key: result.keyId,
+      amount: result.order.amount,
+      currency: result.order.currency,
+      order_id: result.order.id,
+
+      name: "Tourismo",
+      description: data?.trip?.tripname || "Trip Booking",
+
+      prefill: {
+        name: data?.user?.name || "",
+        email: data?.user?.email || "",
+        contact: data?.user?.phonenumber || "",
+      },
+
+      theme: {
+        color: "#0f766e",
+      },
+
+      handler: async function (response) {
+        setopen(false);
+        setPendingPaymentVerification(response);
+
+        // Verify payment on backend
+        await verifyPayment(response);
+      },
+
+      modal: {
+        ondismiss: function () {
+          toast.info("Payment window closed.");
         },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+      },
+    };
+
+    // Step 5: Open checkout
+    const razorpay = new window.Razorpay(options);
+
+    razorpay.on("payment.failed", function (response) {
+      console.error(
+        "Razorpay payment failed:",
+        response.error
       );
-
-      // Step 3: Validate backend response
-      if (!result?.keyId || !result?.order?.id) {
-        throw new Error("Invalid Razorpay order response");
-      }
-
-      // Step 4: Configure checkout
-      const options = {
-        key: result.keyId,
-        amount: result.order.amount,
-        currency: result.order.currency,
-        order_id: result.order.id,
-
-        name: "Travel Booking",
-        description: data?.trip?.tripname || "Trip Booking",
-
-        handler: async function (response) {
-          setopen(false);
-          setPendingPaymentVerification(response);
-          await verifyPayment(response);
-        },
-
-        prefill: {
-          name: data?.user?.name || "",
-          email: data?.user?.email || "",
-          contact: data?.user?.phonenumber || "",
-        },
-
-        theme: {
-          color: "#0f766e",
-        },
-      };
-
-      // Step 5: Open Razorpay checkout
-      const razorpay = new window.Razorpay(options);
-
-      razorpay.on("payment.failed", function (response) {
-        console.error("Razorpay payment failed:", response.error);
-
-        toast.error(response.error?.description || "Payment Failed");
-      });
-
-      razorpay.open();
-    } catch (error) {
-      console.error("Payment initiation failed:", {
-        message: error.message,
-        status: error.response?.status,
-        response: error.response?.data,
-      });
 
       toast.error(
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to initiate payment",
+        response.error?.description || "Payment failed."
       );
-    } finally {
-      setloading(false);
-    }
-  };
+    });
+
+    razorpay.open();
+
+  } catch (error) {
+    console.error("Payment initiation failed:", {
+      message: error.message,
+      status: error.response?.status,
+      response: error.response?.data,
+    });
+
+    toast.error(
+      error.response?.data?.message ||
+      error.message ||
+      "Unable to initiate payment."
+    );
+  } finally {
+    setloading(false);
+  }
+};
+
 
   return (
     <div>

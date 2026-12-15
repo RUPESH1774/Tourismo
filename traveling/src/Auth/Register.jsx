@@ -9,6 +9,7 @@ import travel3 from "../assets/About/ladakh.webp";
 import travel4 from "../assets/About/ladkh1.webp";
 import travel5 from "../assets/About/Nepal1.webp";
 import Icons from "../Common/icons";
+import logo from "../assets/logos.png";
 import validation from "../Validation/register";
 import Created from "../popup/Created";
 
@@ -121,6 +122,7 @@ const Register = () => {
 
           <div className="w-full max-w-md mx-auto relative z-10">
             <div className="text-center mb-6">
+               <img className="h-20 w-fit mx-auto" src={logo} alt="Logo" />
               <h2 className="text-3xl font-bold text-white md:text-secondary tracking-tight">
                 Create Account
               </h2>

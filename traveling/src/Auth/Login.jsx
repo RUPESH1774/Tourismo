@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import travel from "../assets/AllLL&R/travel.webp";
 import axios from "axios";
 import { toast } from "react-toastify";
-
+import logo from "../assets/logos.png";
 import { useState } from "react";
 import Icons from "../Common/Icons";
 const Login = () => {
@@ -143,6 +143,7 @@ const Login = () => {
           <div className="absolute inset-0 md:hidden bg-black/65 backdrop-blur-[2px]" />
           <div className="w-full max-w-sm mx-auto relative z-10">
             <div className="text-center mb-8">
+              <img className="h-20 w-fit mx-auto" src={logo} alt="Logo" />
               <h2 className="text-3xl font-bold text-white md:text-secondary tracking-tight">
                 Welcome Back
               </h2>

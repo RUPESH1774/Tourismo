@@ -22,7 +22,7 @@ const Favourite = () => {
   const { favorites, loading, error, isAuthenticated } = useFavorites();
 
   return (
-    <main className="min-h-screen bg-background px-5 py-10 sm:px-10">
+    <main className="min-h-screen bg-slate-600/50 px-5 py-10 sm:px-10">
       <header className="mx-auto max-w-7xl">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
           Your saved journeys

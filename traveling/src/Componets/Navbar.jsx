@@ -104,7 +104,7 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `relative inline-block py-1 font-roboto font-medium text-sm cursor-pointer transition-all duration-300 ease-out hover:-translate-y-0.5 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-full after:origin-left after:bg-white/80 after:transition-transform after:duration-300 after:ease-out ${
                     isActive
-                      ? " after:scale-x-100 text-secondary/80"
+                      ? " after:scale-x-100 text-white"
                       : "text-white/80 after:scale-x-0 hover:text-white hover:after:scale-x-100"
                   }`
                 }

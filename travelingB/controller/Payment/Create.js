@@ -59,15 +59,51 @@ exports.createorder = async (req, res) => {
       bookingId: bookingId.toString(),
     });
   } catch (error) {
-    if (error.statusCode && error.statusCode !== 401) {
-      return res.status(error.statusCode).json({ message: error.message });
-    }
-
     if (error.statusCode === 401 || error.status === 401) {
+      if (error.error) {
+        console.error("Payment provider authentication failed:", {
+          statusCode: error.statusCode,
+          code: error.error.code,
+          description: error.error.description,
+          field: error.error.field,
+          reason: error.error.reason,
+        });
+      }
+
       return res.status(502).json({
         message:
           "Payment provider authentication failed. Verify that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET belong to the same Razorpay account.",
       });
+    }
+
+    if (error.statusCode && error.statusCode !== 401) {
+      const providerError = error.error;
+      let message;
+      if (providerError && error.statusCode === 403) {
+        message =
+          "Razorpay denied this request. Check the account's Orders API access, key mode, and any configured IP restrictions.";
+      } else if (
+        typeof providerError?.description === "string" &&
+        providerError.description
+      ) {
+        message = providerError.description;
+      } else if (typeof error.message === "string" && error.message) {
+        message = error.message;
+      } else {
+        message = "Payment provider rejected the order request.";
+      }
+
+      if (providerError) {
+        console.error("Payment provider rejected order:", {
+          statusCode: error.statusCode,
+          code: providerError.code,
+          description: providerError.description,
+          field: providerError.field,
+          reason: providerError.reason,
+        });
+      }
+
+      return res.status(error.statusCode).json({ message });
     }
 
     console.error("Unable to create payment order:", error.message);

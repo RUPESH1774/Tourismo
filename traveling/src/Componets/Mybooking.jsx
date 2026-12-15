@@ -63,8 +63,8 @@ const Mybooking = ({ onChange }) => {
     Nature: "bg-emerald-100 text-emerald-700",
   };
   return (
-    <div className="font-roboto min-h-screen pt-20 bg-background">
-      <h2 className="text-center text-4xl font-extrabold bg-gradient-to-r from-primary to-slate-200 bg-clip-text text-transparent py-10">
+    <div className="font-roboto min-h-screen pt-20 bg-slate-600/50">
+      <h2 className="text-center text-4xl font-extrabold bg-gradient-to-r from-background via-slate-100 to-slate-50 bg-clip-text text-transparent py-10">
         Select Your Perfect Trip ✈️
       </h2>
 
